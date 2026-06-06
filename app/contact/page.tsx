@@ -31,7 +31,7 @@ const contactMethods = [
   },
   {
     title: "Call for Consultation",
-    text: "+91 99999 99999",
+    text: "+91 9995037109",
     subtext:
       "Speak with us about your business goals, marketing challenges, and growth plan.",
     icon: "☎",
