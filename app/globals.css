@@ -464,3 +464,103 @@ body {
     animation: none;
   }
 }
+
+
+/* ==============================
+   Client Logo Scrolling Section
+   ============================== */
+
+@keyframes ov-client-scroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.ov-client-marquee {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding: 10px 0;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 8%,
+    black 92%,
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 8%,
+    black 92%,
+    transparent
+  );
+}
+
+.ov-client-track {
+  display: flex;
+  width: max-content;
+  min-width: 200%;
+  align-items: center;
+  gap: 64px;
+  animation: ov-client-scroll 34s linear infinite;
+  will-change: transform;
+}
+
+.ov-client-marquee:hover .ov-client-track {
+  animation-play-state: paused;
+}
+
+.ov-client-logo {
+  display: block;
+  width: 150px;
+  height: 70px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  object-position: center;
+  opacity: 0.9;
+  filter: grayscale(1);
+  transition:
+    opacity 250ms ease,
+    filter 250ms ease,
+    transform 250ms ease;
+}
+
+.ov-client-logo:hover {
+  opacity: 1;
+  filter: grayscale(0);
+  transform: scale(1.06);
+}
+
+@media (max-width: 1024px) {
+  .ov-client-track {
+    gap: 48px;
+  }
+
+  .ov-client-logo {
+    width: 135px;
+    height: 62px;
+  }
+}
+
+@media (max-width: 640px) {
+  .ov-client-track {
+    gap: 36px;
+    animation-duration: 26s;
+  }
+
+  .ov-client-logo {
+    width: 115px;
+    height: 52px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-client-track {
+    animation: none;
+  }
+}
