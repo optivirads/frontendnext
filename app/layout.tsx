@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import { GoogleTagManager } from "@next/third-parties/google";
 import "./globals.css";
@@ -18,6 +17,15 @@ export const metadata: Metadata = {
   },
   description:
     "Digital marketing agency helping businesses grow through SEO, paid ads, social media, and digital strategy.",
+  applicationName: "OptiVir Ads",
+
+  creator: "OptiVir Ads",
+
+  publisher: "OptiVir Ads",
+
+  category: "Digital Marketing",
+
+  themeColor: "#093629",
   icons: {
     icon: "/logo-horizontal.png",
     shortcut: "/logo-horizontal.png",

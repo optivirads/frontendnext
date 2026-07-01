@@ -2,6 +2,8 @@ import Link from "next/link";
 
 import type { Metadata } from "next";
 import { buildSeoMetadata, getPageBySlug } from "@/lib/wordpress";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
+import ItemListSchema from "@/components/seo/ItemListSchema";
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPageBySlug("services");
@@ -70,6 +72,46 @@ const highlightPoints = [
 export default function ServicesPage() {
   return (
     <main className="bg-[#f6f4f8] text-[#041b57]">
+      <BreadcrumbSchema
+  items={[
+    {
+      name: "Home",
+      url: "/",
+    },
+    {
+      name: "Services",
+      url: "/services",
+    },
+  ]}
+/>
+<ItemListSchema
+      name="Digital Marketing Services in Kerala"
+      description="OptiVir Ads provides comprehensive digital marketing services in Kerala, including SEO, Google Ads, Meta Ads, and social media management."
+      items={[
+        {
+          name: "SEO Services",
+          url: "/services/seo",
+          description: "Improve your website's visibility in search engine results."
+        },
+        {
+          name: "Google Ads Campaigns",
+          url: "/services/google-ads",
+          description: "Run targeted advertising campaigns on Google Search and Display Network."
+        },
+        {
+          name: "Meta Ads Campaigns",
+          url: "/services/meta-ads",
+          description: "Create engaging ad campaigns on Facebook and Instagram."
+        },
+        {
+          name: "Social Media Management",
+          url: "/services/social-media-management",
+          description: "Manage and grow your social media presence effectively."
+        }
+      ]}
+    />
+
+    
       <section className="mx-auto max-w-7xl px-5 pb-20 pt-8 sm:px-6 lg:px-8 xl:pt-12">
         <div className="grid items-center gap-12 xl:grid-cols-[1fr_1.05fr]">
           <div className="max-w-2xl ov-pop-up">

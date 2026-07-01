@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import type { Metadata } from "next";
 import { buildSeoMetadata, getPageBySlug } from "@/lib/wordpress";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPageBySlug("contact");
@@ -71,6 +72,18 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
 
   return (
     <main className="bg-[#f6f4f8] text-[#041b57]">
+      <BreadcrumbSchema
+        items={[
+          {
+            name: "Home",
+            url: "/",
+          },
+          {
+            name: "Contact",
+            url: "/contact",
+          },
+        ]}
+      />
       <section className="mx-auto max-w-7xl px-5 pb-20 pt-8 sm:px-6 lg:px-8 xl:pt-12">
         <div className="grid gap-12 xl:grid-cols-[0.9fr_1.1fr] xl:items-start">
           <div className="max-w-xl ov-pop-up">

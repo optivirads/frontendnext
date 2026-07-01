@@ -4,6 +4,9 @@ import type { ReactNode } from "react";
 import { Mail, MessageSquare, Share2 } from "lucide-react";
 
 import { buildSeoMetadata, getPageBySlug } from "@/lib/wordpress";
+import OrganizationSchema from "@/components/seo/OrganizationSchema";
+import WebsiteSchema from "@/components/seo/WebsiteSchema";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 
 type ClientLogo = {
   id: number;
@@ -174,39 +177,18 @@ const company = [
 export default async function HomePage() {
   const clientLogos = await getClientLogos();
 
-  const homeJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    name: "OptiVir Ads",
-    url: siteUrl,
-    description:
-      "OptiVir Ads is a digital marketing agency in Kerala helping small businesses grow through SEO, Google Ads, Meta Ads, social media marketing, and digital strategy.",
-    areaServed: ["Kerala", "Kannur", "India", "UAE", "Qatar", "GCC"],
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Kannur",
-      addressRegion: "Kerala",
-      addressCountry: "IN",
-    },
-    serviceType: [
-      "SEO Services",
-      "Google Ads",
-      "Meta Ads",
-      "Social Media Marketing",
-      "Digital Marketing Strategy",
-      "Local SEO",
-    ],
-    sameAs: ["https://www.instagram.com/optivirads"],
-  };
-
   return (
     <main className="bg-[#f6f4f8] text-[#041b57]">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(homeJsonLd),
-        }}
-      />
+      <OrganizationSchema />
+      <WebsiteSchema />
+      <BreadcrumbSchema
+  items={[
+    {
+      name: "Home",
+      url: "/",
+    },
+  ]}
+/>
 
       <section className="mx-auto max-w-7xl px-5 pb-20 pt-8 sm:px-6 lg:px-8 xl:pt-12">
         <div className="grid items-center gap-12 xl:grid-cols-[1fr_1.05fr]">

@@ -6,6 +6,8 @@ import {
   getPostBySlug,
   getPosts,
 } from "@/lib/wordpress";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
+import BlogPostingSchema from "@/components/seo/BlogPostingSchema";
 
 type BlogPostPageProps = {
   params: Promise<{
@@ -179,70 +181,33 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   const { html: enhancedContent, toc } = enhanceContentWithToc(cleanContent);
 
-  const articleSchema = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: cleanTitle,
-    image: featuredImage ? [featuredImage] : undefined,
-    datePublished: post.date,
-    dateModified: post.modified || post.date,
-    author: {
-      "@type": "Organization",
-      name: "OptiVir Ads",
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "OptiVir Ads",
-      logo: {
-        "@type": "ImageObject",
-        url: "https://www.optivirads.com/logo-horizontal.png",
-      },
-    },
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": `https://www.optivirads.com/blog/${post.slug}`,
-    },
-  };
-
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: "https://www.optivirads.com",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Blog",
-        item: "https://www.optivirads.com/blog",
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: cleanTitle,
-        item: `https://www.optivirads.com/blog/${post.slug}`,
-      },
-    ],
-  };
 
   return (
     <main className="bg-[#f5f3f8]">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(articleSchema),
-        }}
+      <BlogPostingSchema
+        title={cleanTitle}
+        description={stripHtml(post.excerpt.rendered)}
+        slug={post.slug}
+        publishedTime={post.date}
+        modifiedTime={post.modified || post.date}
+        image={featuredImage}
       />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbSchema),
-        }}
+      <BreadcrumbSchema
+        items={[
+          {
+            name: "Home",
+            url: "/",
+          },
+          {
+            name: "Blog",
+            url: "/blog",
+          },
+          {
+            name: cleanTitle,
+            url: `/blog/${post.slug}`,
+          },
+        ]}
       />
 
       <section className="mx-auto max-w-5xl px-6 py-10 md:py-14">

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import { buildSeoMetadata, getPageBySlug } from "@/lib/wordpress";
+import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPageBySlug("about");
@@ -387,6 +388,18 @@ function CTASection() {
 export default function AboutPage() {
   return (
     <main className="bg-[#f5f3f8] text-slate-900">
+      <BreadcrumbSchema
+  items={[
+    {
+      name: "Home",
+      url: "/",
+    },
+    {
+      name: "About",
+      url: "/about",
+    },
+  ]}
+/>
       <HeroSection />
       <MissionSection />
       <VisionSection />
