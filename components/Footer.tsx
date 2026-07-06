@@ -90,7 +90,7 @@ export default function Footer() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="transition hover:text-[#cfe0c9]"
+                  className="relative transition hover:text-[#cfe0c9] after:absolute after:-bottom-1 after:left-0 after:h-[1.5px] after:w-0 after:bg-[#cfe0c9] after:transition-all after:duration-300 hover:after:w-full"
                 >
                   {link.label}
                 </Link>
@@ -105,7 +105,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label={item.label}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white hover:text-[var(--brand-primary)]"
+                  className="ov-lift flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white hover:text-[var(--brand-primary)]"
                 >
                   {item.icon}
                 </a>

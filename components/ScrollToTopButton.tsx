@@ -1,11 +1,36 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 export default function ScrollToTopButton() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    let ticking = false;
+
+    const check = () => {
+      setVisible(window.scrollY > 400);
+      ticking = false;
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(check);
+      }
+    };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
     <a
       href="#top"
       aria-label="Back to top"
       title="Back to top"
+      className="ov-lift"
       style={{
         position: "fixed",
         right: "24px",
@@ -25,7 +50,10 @@ export default function ScrollToTopButton() {
         alignItems: "center",
         justifyContent: "center",
         textDecoration: "none",
-        pointerEvents: "auto",
+        opacity: visible ? 1 : 0,
+        transform: visible ? "translateY(0)" : "translateY(16px)",
+        transition: "opacity 250ms ease, transform 250ms ease",
+        pointerEvents: visible ? "auto" : "none",
       }}
     >
       ↑

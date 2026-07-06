@@ -402,57 +402,50 @@ body {
   animation-delay: 280ms;
 }
 
-/* Fallback for unsupported scroll animation */
+/* Scroll-reveal (JS-driven via ScrollReveal component + IntersectionObserver).
+   Works identically in every browser — no animation-timeline dependency.
+   transform/opacity only = GPU-composited, no layout thrash. */
 .ov-swipe-up,
 .ov-card-in {
-  opacity: 1;
-  transform: none;
+  opacity: 0;
+  transition:
+    opacity 750ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 750ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--ov-reveal-delay, 0ms);
 }
 
-/* Scroll animations */
-@supports (animation-timeline: view()) {
-  .ov-swipe-up,
-  .ov-card-in {
-    opacity: 0;
-    animation-duration: 1s;
-    animation-fill-mode: both;
-    animation-timeline: view();
-    animation-delay: 0s !important;
-  }
+.ov-swipe-up {
+  transform: translateY(56px);
+}
 
-  .ov-swipe-up {
-    transform: translateY(56px);
-    animation-name: ov-swipe-up;
-    animation-timing-function: linear;
-    animation-range: entry 10% cover 45%;
-  }
+.ov-card-in {
+  transform: translateY(46px) scale(0.94);
+}
 
-  .ov-card-in {
-    transform: translateY(46px) scale(0.94);
-    animation-name: ov-card-in;
-    animation-timing-function: linear;
-    animation-range: entry 10% cover 42%;
-  }
+.ov-swipe-up.is-visible,
+.ov-card-in.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
 
-  .ov-swipe-up.ov-delay-1,
-  .ov-card-in.ov-delay-1 {
-    animation-range: entry 5% cover 35%;
-  }
+.ov-swipe-up.ov-delay-1,
+.ov-card-in.ov-delay-1 {
+  --ov-reveal-delay: 90ms;
+}
 
-  .ov-swipe-up.ov-delay-2,
-  .ov-card-in.ov-delay-2 {
-    animation-range: entry 12% cover 42%;
-  }
+.ov-swipe-up.ov-delay-2,
+.ov-card-in.ov-delay-2 {
+  --ov-reveal-delay: 160ms;
+}
 
-  .ov-swipe-up.ov-delay-3,
-  .ov-card-in.ov-delay-3 {
-    animation-range: entry 19% cover 49%;
-  }
+.ov-swipe-up.ov-delay-3,
+.ov-card-in.ov-delay-3 {
+  --ov-reveal-delay: 230ms;
+}
 
-  .ov-swipe-up.ov-delay-4,
-  .ov-card-in.ov-delay-4 {
-    animation-range: entry 26% cover 56%;
-  }
+.ov-swipe-up.ov-delay-4,
+.ov-card-in.ov-delay-4 {
+  --ov-reveal-delay: 300ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -461,6 +454,103 @@ body {
   .ov-card-in {
     opacity: 1;
     transform: none;
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ==============================
+   Micro-interactions (hover/press)
+   transform + box-shadow only, GPU-composited
+   ============================== */
+
+.ov-lift {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ov-lift:hover {
+  transform: translateY(-3px);
+}
+
+.ov-lift:active {
+  transform: translateY(-1px) scale(0.98);
+  transition-duration: 90ms;
+}
+
+.ov-press {
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ov-press:active {
+  transform: scale(0.96);
+  transition-duration: 80ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-lift,
+  .ov-press {
+    transition: none;
+  }
+  .ov-lift:hover,
+  .ov-lift:active,
+  .ov-press:active {
+    transform: none;
+  }
+}
+
+/* ==============================
+   Mobile nav menu (height-animated via grid trick,
+   no JS height measuring, no layout thrash)
+   ============================== */
+
+.ov-mobile-nav {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
+}
+
+.ov-mobile-nav.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.ov-mobile-nav > div {
+  min-height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-mobile-nav {
+    transition: none;
+  }
+}
+
+/* ==============================
+   Page transition (route change fade+rise)
+   ============================== */
+
+@keyframes ov-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ov-page-transition {
+  animation: ov-page-in 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-page-transition {
     animation: none;
   }
 }

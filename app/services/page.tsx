@@ -1,149 +1,232 @@
 import Link from "next/link";
-
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { Mail, MessageSquare, Share2 } from "lucide-react";
+
 import { buildSeoMetadata, getPageBySlug } from "@/lib/wordpress";
+import OrganizationSchema from "@/components/seo/OrganizationSchema";
+import WebsiteSchema from "@/components/seo/WebsiteSchema";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
-import ItemListSchema from "@/components/seo/ItemListSchema";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const page = await getPageBySlug("services");
+type ClientLogo = {
+  id: number;
+  name: string;
+  logoUrl: string;
+  logoAlt: string;
+};
 
-  return buildSeoMetadata(
-    page,
-    "/services",
-    "Digital Marketing Services in Kerala | SEO, Google Ads & Meta Ads",
-    "Explore SEO, Google Ads, Meta Ads, social media marketing, and digital growth services for Kerala businesses from OptiVir Ads."
-  );
+type WordPressClient = {
+  id: number;
+  title?: {
+    rendered?: string;
+  };
+  _embedded?: {
+    "wp:featuredmedia"?: Array<{
+      source_url?: string;
+      alt_text?: string;
+      media_details?: {
+        sizes?: {
+          full?: {
+            source_url?: string;
+          };
+          medium?: {
+            source_url?: string;
+          };
+          thumbnail?: {
+            source_url?: string;
+          };
+        };
+      };
+    }>;
+  };
+};
+
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.optivirads.com";
+
+function getWordPressBaseUrl() {
+  const rawUrl =
+    process.env.WORDPRESS_URL ||
+    process.env.WORDPRESS_API_URL ||
+    process.env.NEXT_PUBLIC_WORDPRESS_URL ||
+    process.env.NEXT_PUBLIC_WORDPRESS_API_URL ||
+    "https://cms.optivirads.com";
+
+  return rawUrl
+    .replace(/\/wp-json\/wp\/v2\/?$/, "")
+    .replace(/\/$/, "");
 }
 
-const serviceCards = [
+function stripHtmlText(value: string): string {
+  return value.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+}
+
+async function getClientLogos(): Promise<ClientLogo[]> {
+  const wordpressUrl = getWordPressBaseUrl();
+
+  try {
+    const res = await fetch(
+      `${wordpressUrl}/wp-json/wp/v2/clients?status=publish&per_page=50&_embed`,
+      {
+        next: { revalidate: 300 },
+      }
+    );
+
+    if (!res.ok) {
+      console.error("Clients API failed:", res.status, res.statusText);
+      return [];
+    }
+
+    const clients = (await res.json()) as WordPressClient[];
+
+    return clients
+      .map((client) => {
+        const name = stripHtmlText(client.title?.rendered || "Client");
+        const media = client._embedded?.["wp:featuredmedia"]?.[0];
+
+        const logoUrl =
+          media?.source_url ||
+          media?.media_details?.sizes?.full?.source_url ||
+          media?.media_details?.sizes?.medium?.source_url ||
+          media?.media_details?.sizes?.thumbnail?.source_url ||
+          "";
+
+        return {
+          id: client.id,
+          name,
+          logoUrl,
+          logoAlt: media?.alt_text || `${name} logo`,
+        };
+      })
+      .filter((client) => client.logoUrl);
+  } catch (error) {
+    console.error("Client logo fetch error:", error);
+    return [];
+  }
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPageBySlug("home");
+
+  const metadata = buildSeoMetadata(
+    page,
+    "/",
+    "Digital Marketing Agency in Kerala for Small Businesses | OptiVir Ads",
+    "OptiVir Ads helps small businesses in Kerala grow with SEO, Google Ads, Meta Ads, social media marketing, local SEO, and digital strategy."
+  );
+
+  return {
+    ...metadata,
+    alternates: {
+      ...metadata.alternates,
+      canonical: "/",
+    },
+  };
+}
+
+const visionPoints = [
   {
-    title: "SEO Services in Kerala",
-    text: "Improve your Google visibility with technical SEO, local SEO, on-page optimisation, content structure, and search-focused website improvements.",
+    title: "Local Search Visibility",
+    text: "We help small businesses in Kerala get discovered on Google through local SEO, content structure, and stronger online visibility.",
     icon: "⌕",
   },
   {
-    title: "Google Ads Services",
-    text: "Reach people who are actively searching for your services with high-intent Google Ads campaigns focused on leads, conversions, and return on ad spend.",
+    title: "Lead-Focused Ads",
+    text: "We plan Google Ads and Meta Ads around enquiries, conversions, and business growth — not just impressions or reach.",
     icon: "◔",
   },
   {
-    title: "Meta & Instagram Ads",
-    text: "Run creative-led Facebook and Instagram ad campaigns designed to build awareness, generate enquiries, and retarget interested customers.",
-    icon: "◎",
+    title: "Trust-Building Content",
+    text: "We create content and messaging that makes your business look credible, professional, and easy for customers to choose.",
+    icon: "✦",
   },
+];
+
+const storyCards = [
   {
-    title: "Social Media Marketing",
-    text: "Build a stronger brand presence with content planning, post design, captions, profile optimisation, and consistent social media execution.",
+    title: "Built for Small Businesses",
+    text: "We create digital marketing strategies for salons, clinics, cafés, shops, local service providers, startups, and growing small businesses.",
     icon: "◉",
   },
-];
-
-const processPoints = [
   {
-    title: "Discovery & Positioning",
-    text: "We understand your business, audience, location, competition, offer, and current digital presence before choosing the right marketing channels.",
+    title: "Clear Growth Strategy",
+    text: "Every SEO, Google Ads, Meta Ads, and social media campaign starts with your goals, audience, offer, location, and current online presence.",
+    icon: "◫",
   },
   {
-    title: "Strategy & Execution",
-    text: "We create a focused SEO, ads, content, or social media plan and launch work that aligns with your goals, budget, and growth stage.",
-  },
-  {
-    title: "Optimisation & Scaling",
-    text: "We track performance, improve weak areas, and scale what is already working so your digital marketing becomes more effective over time.",
+    title: "Results That Matter",
+    text: "We focus on search visibility, qualified leads, enquiry quality, brand trust, and measurable digital growth instead of vanity metrics.",
+    icon: "◇",
   },
 ];
 
-const highlightPoints = [
-  {
-    title: "Local Market Fit",
-    text: "We shape campaigns with Kerala’s customer behaviour, language context, search habits, and local trust signals in mind.",
-  },
-  {
-    title: "Premium Creative Direction",
-    text: "Every service is delivered with polished execution, clear messaging, and a visual standard that helps your brand look credible.",
-  },
-  {
-    title: "Performance-Driven Work",
-    text: "We focus on measurable outcomes like visibility, leads, enquiries, conversion quality, and meaningful digital growth.",
-  },
+const services = [
+  { label: "SEO Services", href: "/services" },
+  { label: "Google Ads", href: "/services" },
+  { label: "Meta Ads", href: "/services" },
+  { label: "Social Media Marketing", href: "/services" },
 ];
 
-export default function ServicesPage() {
+const company = [
+  { label: "About OptiVir Ads", href: "/about" },
+  { label: "Our Services", href: "/services" },
+  { label: "Digital Marketing Blog", href: "/blog" },
+  { label: "Contact Us", href: "/contact" },
+];
+
+export default async function HomePage() {
+  const clientLogos = await getClientLogos();
+
   return (
     <main className="bg-[#f6f4f8] text-[#041b57]">
+      <OrganizationSchema />
+      <WebsiteSchema />
       <BreadcrumbSchema
   items={[
     {
       name: "Home",
       url: "/",
     },
-    {
-      name: "Services",
-      url: "/services",
-    },
   ]}
 />
-<ItemListSchema
-      name="Digital Marketing Services in Kerala"
-      description="OptiVir Ads provides comprehensive digital marketing services in Kerala, including SEO, Google Ads, Meta Ads, and social media management."
-      items={[
-        {
-          name: "SEO Services",
-          url: "/services/seo",
-          description: "Improve your website's visibility in search engine results."
-        },
-        {
-          name: "Google Ads Campaigns",
-          url: "/services/google-ads",
-          description: "Run targeted advertising campaigns on Google Search and Display Network."
-        },
-        {
-          name: "Meta Ads Campaigns",
-          url: "/services/meta-ads",
-          description: "Create engaging ad campaigns on Facebook and Instagram."
-        },
-        {
-          name: "Social Media Management",
-          url: "/services/social-media-management",
-          description: "Manage and grow your social media presence effectively."
-        }
-      ]}
-    />
 
-    
       <section className="mx-auto max-w-7xl px-5 pb-20 pt-8 sm:px-6 lg:px-8 xl:pt-12">
         <div className="grid items-center gap-12 xl:grid-cols-[1fr_1.05fr]">
           <div className="max-w-2xl ov-pop-up">
             <p className="inline-flex rounded-full bg-[#8ee4ea] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#0b7280]">
-              Digital Marketing Services in Kerala
+              Digital Marketing Agency in Kerala
             </p>
 
-            <h1 className="mt-6 text-4xl font-bold leading-[0.95] tracking-[-0.03em] text-[var(--brand-primary)] sm:text-5xl lg:text-6xl xl:text-7xl">
-              SEO, ads, and
-              <br />
-              social media services
-              <br />
-              built for{" "}
+            <h1 className="mt-6 text-4xl font-bold leading-[0.95] tracking-[-0.03em] text-[#001b63] sm:text-5xl lg:text-6xl xl:text-7xl">
+              Helping small <br />
+              businesses grow <br />
+              with{" "}
               <span className="text-[#0c7f8c]">
-                business growth.
+                SEO, ads <br />
+                and strategy.
               </span>
             </h1>
 
             <p className="mt-8 max-w-xl text-base leading-8 text-[#33456f] sm:text-lg">
-              OptiVir Ads provides digital marketing services in Kerala for
-              small businesses, service brands, clinics, salons, cafés, shops,
-              and growth-focused companies. Our services cover SEO, Google Ads,
-              Meta Ads, social media management, content strategy, and local
-              digital growth.
+              OptiVir Ads helps small businesses in Kerala build stronger online
+              visibility, generate better enquiries, and grow through SEO,
+              Google Ads, Meta Ads, social media marketing, local SEO, and clear
+              digital strategy.
             </p>
 
-            <div className="mt-8">
+            <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href="/contact"
-                className="inline-flex items-center justify-center rounded-xl bg-[var(--brand-primary)] px-7 py-4 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(0,27,99,0.18)] transition hover:bg-[#001552]"
+                className="ov-lift ov-press inline-flex items-center justify-center rounded-xl bg-[#001b63] px-7 py-4 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(0,27,99,0.18)] transition hover:bg-[#001552]"
               >
-                Get a Free Consultation
+                Get a Free Marketing Consultation
+              </Link>
+
+              <Link
+                href="/services"
+                className="ov-lift ov-press inline-flex items-center justify-center rounded-xl border border-[#b9c1d1] bg-white px-7 py-4 text-sm font-semibold text-[#001b63] transition hover:bg-slate-50"
+              >
+                Explore Services
               </Link>
             </div>
           </div>
@@ -151,8 +234,8 @@ export default function ServicesPage() {
           <div className="relative mx-auto w-full max-w-[620px] xl:justify-self-end ov-pop-up ov-delay-1">
             <div className="overflow-hidden rounded-[32px] bg-white shadow-[0_20px_50px_rgba(15,23,42,0.12)]">
               <img
-                src="https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=1600&auto=format&fit=crop"
-                alt="Digital marketing services strategy discussion for Kerala businesses"
+                src="https://i.pinimg.com/1200x/f5/98/96/f598969842aaa87a62844e9fb6ca10d5.jpg"
+                alt="Digital marketing strategy discussion for small businesses in Kerala"
                 className="h-[360px] w-full object-cover sm:h-[460px] xl:h-[620px]"
                 loading="eager"
                 fetchPriority="high"
@@ -160,13 +243,10 @@ export default function ServicesPage() {
             </div>
 
             <div className="absolute -bottom-6 left-4 rounded-[22px] border border-[#0c7f8c] bg-white px-6 py-5 shadow-[0_14px_30px_rgba(15,23,42,0.14)] sm:left-6">
-              <p className="text-4xl font-bold text-[var(--brand-primary)]">
-                360°
-              </p>
+              <p className="text-4xl font-bold text-[#001b63]">Local</p>
               <p className="mt-2 text-sm leading-6 text-[#33456f]">
-                SEO, ads, content
-                <br />
-                and social media.
+                Digital strategies <br />
+                built for small brands.
               </p>
             </div>
           </div>
@@ -176,17 +256,18 @@ export default function ServicesPage() {
       <section className="border-t border-white/70 py-20">
         <div className="mx-auto max-w-5xl px-5 text-center sm:px-6 lg:px-8 ov-swipe-up ov-delay-1">
           <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#0c7f8c]">
-            What We Offer
+            Our Approach
           </p>
 
-          <h2 className="mx-auto mt-6 max-w-4xl text-3xl font-bold leading-tight tracking-[-0.03em] text-[var(--brand-primary)] sm:text-4xl lg:text-5xl">
-            Focused digital marketing services that help businesses compete,
-            convert, and scale.
-          </h2>
+          <blockquote className="mx-auto mt-6 max-w-4xl text-3xl font-semibold italic leading-tight tracking-[-0.03em] text-[#001b63] sm:text-4xl lg:text-5xl">
+            “We turn digital marketing into a clear growth system for small
+            businesses.”
+          </blockquote>
 
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-[#33456f]">
-            Choose the service you need today, or combine SEO, ads, content,
-            and social media into one complete growth system.
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-[#33456f]">
+            Small businesses do not need confusing marketing jargon. They need
+            visibility, trust, enquiries, and a digital strategy that connects
+            SEO, ads, content, and social media into real business growth.
           </p>
 
           <div className="mt-8 flex items-center justify-center gap-2">
@@ -199,18 +280,140 @@ export default function ServicesPage() {
 
       <section className="py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-          <div className="grid auto-rows-fr gap-6 md:grid-cols-2 xl:grid-cols-4">
-            {serviceCards.map((card, index) => (
+          <div className="grid gap-14 xl:grid-cols-[0.86fr_1.14fr] xl:items-start">
+            <div className="max-w-xl ov-swipe-up">
+              <h2 className="text-4xl font-bold leading-tight tracking-[-0.03em] text-[#001b63] sm:text-5xl">
+                Marketing built around how customers search, compare, and buy.
+              </h2>
+
+              <p className="mt-6 text-lg leading-9 text-[#33456f]">
+                Whether customers find you through Google, Instagram, referrals,
+                maps, or local search, your business needs to look credible
+                everywhere. We help you improve visibility, build trust, and
+                convert attention into real enquiries.
+              </p>
+
+              <div className="mt-10 space-y-6">
+                {visionPoints.map((point, index) => (
+                  <div
+                    key={point.title}
+                    className={`flex items-start gap-4 ov-card-in ov-delay-${
+                      index + 1
+                    }`}
+                  >
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-lg text-[#0c7f8c] shadow-sm">
+                      {point.icon}
+                    </div>
+
+                    <div>
+                      <h3 className="text-xl font-semibold text-[#001b63]">
+                        {point.title}
+                      </h3>
+
+                      <p className="mt-1 text-base leading-7 text-[#33456f]">
+                        {point.text}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid auto-rows-fr gap-4 sm:grid-cols-2">
+              <div className="ov-card-in ov-delay-1">
+                <div className="ov-lift flex h-full min-h-[260px] rounded-[28px] bg-[#ece9f0] p-8 shadow-sm">
+                  <div className="flex h-full flex-col justify-end">
+                    <p className="text-5xl font-bold text-[#001b63]">SEO</p>
+                    <p className="mt-3 text-base text-[#33456f]">
+                      Local search visibility that compounds over time
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="ov-card-in ov-delay-2">
+                <div className="ov-lift flex h-full min-h-[260px] rounded-[28px] bg-[#8ee4ea] p-8 shadow-sm">
+                  <div>
+                    <p className="text-2xl font-semibold text-[#0c7f8c]">↗</p>
+                    <p className="mt-14 max-w-[240px] text-3xl font-medium leading-tight tracking-[-0.03em] text-[#0b7280]">
+                      Meta and Google Ads focused on leads and enquiries.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="ov-card-in ov-delay-3">
+                <div className="ov-lift relative h-full min-h-[260px] overflow-hidden rounded-[28px] bg-[#21386d] shadow-sm">
+                  <img
+                    src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?q=80&w=1400&auto=format&fit=crop"
+                    alt="Digital marketing workspace for SEO content strategy and social media planning"
+                    className="h-full w-full object-cover opacity-45"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="absolute inset-0 bg-[#21386d]/35" />
+                  <div className="absolute inset-0 p-8">
+                    <p className="max-w-[220px] text-4xl font-semibold leading-tight tracking-[-0.03em] text-white">
+                      Content and messaging that build trust before the sale.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="ov-card-in ov-delay-4">
+                <div className="ov-lift flex h-full min-h-[260px] rounded-[28px] bg-[#ece9f0] p-8 shadow-sm">
+                  <div>
+                    <p className="text-5xl font-bold text-[#001b63]">360°</p>
+                    <p className="mt-3 text-base text-[#33456f]">
+                      Digital support across SEO, ads, content, and social media
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white/55 py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between ov-swipe-up">
+            <div className="max-w-2xl">
+              <h2 className="text-4xl font-bold leading-tight tracking-[-0.03em] text-[#001b63] sm:text-5xl">
+                Why small businesses choose OptiVir Ads for digital marketing.
+              </h2>
+
+              <p className="mt-6 text-lg leading-9 text-[#33456f]">
+                Small businesses need digital marketing that is clear,
+                affordable, and focused on real growth. We help local brands
+                improve Google visibility, generate better enquiries, run
+                smarter Meta and Google Ads, and build a stronger online
+                presence without confusing jargon.
+              </p>
+            </div>
+
+            <div>
+              <Link
+                href="/contact"
+                className="ov-lift ov-press inline-flex items-center justify-center rounded-xl border border-[#b9c1d1] bg-transparent px-7 py-4 text-sm font-semibold text-[#001b63] transition hover:bg-white"
+              >
+                Get a Free Digital Marketing Consultation
+              </Link>
+            </div>
+          </div>
+
+          <div className="mt-12 grid auto-rows-fr gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {storyCards.map((card, index) => (
               <div
                 key={card.title}
                 className={`ov-card-in ov-delay-${index + 1}`}
               >
-                <div className="flex h-full min-h-[330px] flex-col rounded-[28px] bg-white p-8 shadow-sm">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#ece9f0] text-xl text-[var(--brand-primary)]">
+                <div className="ov-lift flex h-full min-h-[300px] flex-col rounded-[28px] bg-white p-8 shadow-sm">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#ece9f0] text-xl text-[#001b63]">
                     {card.icon}
                   </div>
 
-                  <h3 className="mt-8 text-2xl font-semibold text-[var(--brand-primary)]">
+                  <h3 className="mt-8 text-2xl font-semibold text-[#001b63]">
                     {card.title}
                   </h3>
 
@@ -224,180 +427,173 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <section className="bg-white/55 py-20">
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-          <div className="grid gap-14 xl:grid-cols-[0.88fr_1.12fr] xl:items-start">
-            <div className="max-w-xl">
-              <div className="ov-swipe-up">
-                <h2 className="text-4xl font-bold leading-tight tracking-[-0.03em] text-[var(--brand-primary)] sm:text-5xl">
-                  How our digital marketing process works.
-                </h2>
-
-                <p className="mt-6 text-lg leading-9 text-[#33456f]">
-                  Every project starts with clarity. We understand your current
-                  position, choose the right channels, launch focused campaigns,
-                  and keep improving based on data.
-                </p>
-              </div>
-
-              <div className="mt-10 space-y-6">
-                {processPoints.map((item, index) => (
-                  <div
-                    key={item.title}
-                    className={`flex items-start gap-4 ov-card-in ov-delay-${
-                      index + 1
-                    }`}
-                  >
-                    <div className="mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-lg text-[#0c7f8c] shadow-sm">
-                      ✓
-                    </div>
-
-                    <div>
-                      <h3 className="text-xl font-semibold text-[var(--brand-primary)]">
-                        {item.title}
-                      </h3>
-
-                      <p className="mt-2 text-base leading-8 text-[#33456f]">
-                        {item.text}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid auto-rows-fr gap-4 sm:grid-cols-2">
-              <div className="ov-card-in ov-delay-1">
-                <div className="flex h-full min-h-[260px] rounded-[28px] bg-[#ece9f0] p-8 shadow-sm">
-                  <div className="flex h-full flex-col justify-end">
-                    <p className="text-5xl font-bold text-[var(--brand-primary)]">
-                      SEO
-                    </p>
-                    <p className="mt-3 text-base text-[#33456f]">
-                      Organic visibility that compounds over time
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="ov-card-in ov-delay-2">
-                <div className="flex h-full min-h-[260px] rounded-[28px] bg-[#8ee4ea] p-8 shadow-sm">
-                  <div>
-                    <p className="text-2xl font-semibold text-[#0c7f8c]">↗</p>
-
-                    <p className="mt-14 max-w-[240px] text-3xl font-medium leading-tight tracking-[-0.03em] text-[#0b7280]">
-                      Paid campaigns built for enquiries and conversion.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="ov-card-in ov-delay-3">
-                <div className="relative h-full min-h-[260px] overflow-hidden rounded-[28px] bg-[#21386d] shadow-sm">
-                  <img
-                    src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=1400&auto=format&fit=crop"
-                    alt="Performance dashboard for SEO and advertising campaign optimisation"
-                    className="h-full w-full object-cover opacity-45"
-                    loading="lazy"
-                    decoding="async"
-                  />
-
-                  <div className="absolute inset-0 bg-[#21386d]/35" />
-
-                  <div className="absolute inset-0 p-8">
-                    <p className="max-w-[240px] text-4xl font-semibold leading-tight tracking-[-0.03em] text-white">
-                      Strategy guided by search, content, and performance data.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="ov-card-in ov-delay-4">
-                <div className="flex h-full min-h-[260px] rounded-[28px] bg-[#ece9f0] p-8 shadow-sm">
-                  <div>
-                    <p className="text-5xl font-bold text-[var(--brand-primary)]">
-                      Leads
-                    </p>
-
-                    <p className="mt-3 text-base text-[#33456f]">
-                      Digital support focused on visibility, enquiries, and
-                      growth
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-20">
-        <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between ov-swipe-up">
-            <div className="max-w-2xl">
-              <h2 className="text-4xl font-bold leading-tight tracking-[-0.03em] text-[var(--brand-primary)] sm:text-5xl">
-                Why Kerala businesses choose our digital marketing services.
-              </h2>
-
-              <p className="mt-6 text-lg leading-9 text-[#33456f]">
-                We bring local understanding, premium execution, and
-                performance-first thinking into every campaign, whether you need
-                SEO, Google Ads, Meta Ads, or social media marketing.
-              </p>
-            </div>
-
-            <div>
-              <Link
-                href="/contact"
-                className="inline-flex items-center justify-center rounded-xl border border-[#b9c1d1] bg-transparent px-7 py-4 text-sm font-semibold text-[var(--brand-primary)] transition hover:bg-white"
-              >
-                Discuss Your Requirements
-              </Link>
-            </div>
-          </div>
-
-          <div className="mt-12 grid auto-rows-fr gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {highlightPoints.map((item, index) => (
-              <div
-                key={item.title}
-                className={`ov-card-in ov-delay-${index + 1}`}
-              >
-                <div className="flex h-full min-h-[300px] flex-col rounded-[28px] bg-white p-8 shadow-sm">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#ece9f0] text-xl text-[var(--brand-primary)]">
-                    ✦
-                  </div>
-
-                  <h3 className="mt-8 text-2xl font-semibold text-[var(--brand-primary)]">
-                    {item.title}
-                  </h3>
-
-                  <p className="mt-4 text-base leading-8 text-[#33456f]">
-                    {item.text}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <ClientsSection clients={clientLogos} />
 
       <section className="px-5 pb-24 pt-20 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-5xl rounded-[36px] bg-[var(--brand-primary)] px-8 py-16 text-center text-white shadow-[0_16px_40px_rgba(0,27,99,0.18)] sm:px-12 sm:py-20 ov-card-in ov-delay-1">
+        <div className="mx-auto max-w-5xl rounded-[36px] bg-[#001b63] px-8 py-16 text-center text-white shadow-[0_16px_40px_rgba(0,27,99,0.18)] sm:px-12 sm:py-20 ov-card-in ov-delay-1">
           <h2 className="mx-auto max-w-3xl text-4xl font-bold leading-tight tracking-[-0.03em] sm:text-5xl lg:text-6xl">
-            Ready to choose the right digital marketing service for your
-            business?
+            Ready to grow your small business online with a clear digital
+            strategy?
           </h2>
 
           <div className="mt-10">
             <Link
               href="/contact"
-              className="inline-flex items-center justify-center rounded-xl bg-[#12d4da] px-8 py-4 text-sm font-semibold text-[var(--brand-primary)] transition hover:bg-[#32dde2]"
+              className="ov-lift ov-press inline-flex items-center justify-center rounded-xl bg-[#12d4da] px-8 py-4 text-sm font-semibold text-[#001b63] transition hover:bg-[#32dde2]"
             >
-              Start Your Growth Story
+              Get a Free Marketing Consultation
             </Link>
           </div>
         </div>
       </section>
+
+      <Footer />
     </main>
+  );
+}
+
+function ClientsSection({ clients }: { clients: ClientLogo[] }) {
+  if (clients.length === 0) {
+    return null;
+  }
+
+  const scrollingClients = Array.from({ length: 8 }).flatMap(() => clients);
+
+  return (
+    <section className="bg-[#f6f4f8] py-16">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-3xl text-center ov-swipe-up">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#0c7f8c]">
+            Our Clients
+          </p>
+
+          <h2 className="mt-4 text-3xl font-bold leading-tight tracking-[-0.03em] text-[#001b63] sm:text-4xl">
+            Brands and small businesses we support.
+          </h2>
+        </div>
+
+        <div className="ov-client-marquee mt-10" aria-label="Client logos">
+          <div className="ov-client-track">
+            {scrollingClients.map((client, index) => (
+              <img
+                key={`${client.id}-${index}`}
+                src={client.logoUrl}
+                alt={client.logoAlt}
+                className="ov-client-logo"
+                loading="lazy"
+                decoding="async"
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="relative bg-[#eef1f5] text-[#0e2a66] ov-swipe-up ov-delay-1">
+      <div className="mx-auto max-w-7xl px-6 py-12 sm:px-8 lg:px-10">
+        <div className="grid auto-rows-fr gap-10 md:grid-cols-2 lg:grid-cols-4">
+          <div className="max-w-[240px] ov-card-in ov-delay-1">
+            <h3 className="text-[18px] font-semibold text-[#0e2a66]">
+              OptiVir Ads
+            </h3>
+            <p className="mt-5 text-sm leading-7 text-[#7d8ba8]">
+              Kerala-based digital marketing agency helping small businesses
+              grow through SEO, Google Ads, Meta Ads, social media marketing,
+              and practical digital strategy.
+            </p>
+          </div>
+
+          <div className="ov-card-in ov-delay-2">
+            <FooterColumn title="Services" links={services} />
+          </div>
+
+          <div className="ov-card-in ov-delay-3">
+            <FooterColumn title="Company" links={company} />
+          </div>
+
+          <div className="ov-card-in ov-delay-4">
+            <h4 className="text-[18px] font-semibold text-[#0e2a66]">
+              Connect
+            </h4>
+
+            <div className="mt-5 flex items-center gap-4">
+              <SocialButton href="#" ariaLabel="Share">
+                <Share2 className="h-4 w-4" />
+              </SocialButton>
+
+              <SocialButton
+                href="mailto:optivirads@gmail.com"
+                ariaLabel="Email"
+              >
+                <Mail className="h-4 w-4" />
+              </SocialButton>
+            </div>
+
+            <p className="mt-6 text-sm text-[#7d8ba8]">
+              Kannur, Kerala, India
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        aria-label="Open chat"
+        className="absolute bottom-4 right-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#002b85] text-white shadow-lg"
+      >
+        <MessageSquare className="h-6 w-6" />
+      </button>
+    </footer>
+  );
+}
+
+function FooterColumn({
+  title,
+  links,
+}: {
+  title: string;
+  links: { label: string; href: string }[];
+}) {
+  return (
+    <div>
+      <h4 className="text-[18px] font-semibold text-[#0e2a66]">{title}</h4>
+
+      <ul className="mt-5 space-y-3">
+        {links.map((link) => (
+          <li key={link.label}>
+            <Link
+              href={link.href}
+              className="text-sm text-[#7d8ba8] transition hover:text-[#0e2a66]"
+            >
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function SocialButton({
+  href,
+  children,
+  ariaLabel,
+}: {
+  href: string;
+  children: ReactNode;
+  ariaLabel: string;
+}) {
+  return (
+    <Link
+      href={href}
+      aria-label={ariaLabel}
+      className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#6d7893] shadow-sm transition hover:-translate-y-0.5 hover:text-[#0e2a66]"
+    >
+      {children}
+    </Link>
   );
 }

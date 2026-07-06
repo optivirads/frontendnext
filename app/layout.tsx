@@ -1,9 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { GoogleTagManager } from "@next/third-parties/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
+import ScrollReveal from "@/components/ScrollReveal";
+import PageTransition from "@/components/PageTransition";
 
 const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
 
@@ -25,12 +27,15 @@ export const metadata: Metadata = {
 
   category: "Digital Marketing",
 
-  themeColor: "#093629",
   icons: {
     icon: "/logo-horizontal.png",
     shortcut: "/logo-horizontal.png",
     apple: "/logo-horizontal.png",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#093629",
 };
 
 export default function RootLayout({
@@ -46,9 +51,12 @@ export default function RootLayout({
         
         <div id="top" className="flex min-h-screen flex-col">
           <Header />
-          <main className="flex-1">{children}</main>
+          <main className="flex-1">
+            <PageTransition>{children}</PageTransition>
+          </main>
           <Footer />
           <ScrollToTopButton />
+          <ScrollReveal />
         </div>
       </body>
     </html>
