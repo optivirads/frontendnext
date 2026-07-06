@@ -7,6 +7,8 @@ import ScrollToTopButton from "@/components/ScrollToTopButton";
 import ScrollReveal from "@/components/ScrollReveal";
 import PageTransition from "@/components/PageTransition";
 
+
+
 const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
 
 export const metadata: Metadata = {
